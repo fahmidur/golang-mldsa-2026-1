@@ -1,0 +1,8 @@
+services:
+  server:
+    build: ./server-1
+  client:
+    build: ./client-1
+
+
+
