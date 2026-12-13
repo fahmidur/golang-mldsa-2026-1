@@ -13,4 +13,3 @@ WORKDIR /opt/server
 COPY ./entrypoint.sh .
 ENTRYPOINT ./entrypoint.sh
 
-
