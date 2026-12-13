@@ -7,5 +7,5 @@ RUN openssl version
 
 RUN apt-get install nginx
 
-RUN nginx -g "daemon off;"
+ENTRYPOINT ./entrypoint.sh
 
