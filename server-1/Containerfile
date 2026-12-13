@@ -5,3 +5,7 @@ RUN apt-get install openssl
 
 RUN openssl version
 
+RUN apt-get install nginx
+
+RUN nginx -g "daemon off;"
+
