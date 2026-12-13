@@ -17,5 +17,11 @@ openssl req -x509 \
   -nodes \
   -subj "/CN=localhost" 
 
-openssl s_server -accept 443 -cert cert.pem -key key.pem -www 
+openssl s_server \
+  -accept 443 \
+  -cert cert.pem \
+  -key key.pem \
+  -www \
+  -groups X25519
+
 
