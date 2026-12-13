@@ -1,7 +1,8 @@
 #!/bin/bash
 
 ##
-# Generate a self-signed cert.
+# Generate a self-signed cert 
+# with OpenSSL.
 ##
 
 openssl req -x509 \
