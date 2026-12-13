@@ -1,4 +1,9 @@
 #!/bin/bash 
 
-echo "Starting nginx"
-nginx -g "daemon off;"
+
+echo "+--------------------------------"
+echo "| Entrypoint "
+echo "+--------------------------------"
+
+tail -f /dev/null
+

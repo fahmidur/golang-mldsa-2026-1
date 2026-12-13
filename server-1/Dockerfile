@@ -1,11 +1,16 @@
-from ubuntu:26.10
+##
+# A simple HTTPS server using openssl s_server
+##
+
+FROM ubuntu:26.10
 
 RUN apt-get update
-RUN apt-get install openssl
 
+RUN apt-get install openssl
 RUN openssl version
 
-RUN apt-get install nginx
-
+WORKDIR /opt/server
+COPY ./entrypoint.sh .
 ENTRYPOINT ./entrypoint.sh
+
 
