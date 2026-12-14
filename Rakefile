@@ -1,3 +1,5 @@
+require 'ostruct'
+
 $image_base = "gmldsa"
 $server1 = "#{$image_base}-s1:1"
 $client1 = "#{$image_base}-c1:1"
@@ -23,8 +25,8 @@ services:
     volumes:
       - shared-1:/opt/shared-1
       - ./reports:/opt/reports
-    ports:
-      - 6443:443
+    # ports:
+    #   - 6443:443
   client:
     build: 
       context: .
@@ -81,29 +83,30 @@ task :prep_reports do
 end
 
 task :p1 => [:clean, :prep_reports] do 
-  sh "mkdir -p pairings"
-  servers = image_dirs.select {|e| e =~ /server/ }
-  clients = image_dirs.select {|e| e =~ /client/ }
+  servers = image_dirs.select {|e| e =~ /server/ }.sort
+  clients = image_dirs.select {|e| e =~ /client/ }.sort
+  pairings = []
   servers.each do |s|
     clients.each do |c|
-      pairing_name = g_pairing_name(s, c)
-      path = "pairing-#{pairing_name}.yaml"
-      body = pairing(s, c, pairing_name)
-      # puts "=== #{path} ==="
-      # puts body
+      name = g_pairing_name(s, c)
+      path = "pairing-#{name}.yaml"
+      body = pairing(s, c, name)
       IO.write(path, body)
+      pairings << OpenStruct.new({
+        :name => name,
+        :path => path,
+      })
     end
   end
 
-  # Copy all scripts into ./tmp for each image dir
-  # image_tmp_dirs.each do |path|
-  #   FileUtils.mkdir_p(path)
-  #   FileUtils.cp_r("./scripts", path)
-  # end
+  pairings.each do |e|
+    sh "podman compose -f #{e.path} up --build"
+  end
 
   # sh "podman compose -f pairing-1.yaml up --build"
   # sh "podman compose -f pairing-s1c1.yaml up --build"
-  sh "podman compose -f pairing-s1c2.yaml up --build"
+  # sh "podman compose -f pairing-s1c2.yaml up 2>&1 | tee reports/test.log"
+  # sh "podman compose -f pairing-s1c2.yaml up"
 end
 
 task :s1_build do 
