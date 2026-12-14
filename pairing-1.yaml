@@ -13,7 +13,7 @@ services:
   client:
     build: 
       context: .
-      dockerfile: ./client-1/Dockerfile
+      dockerfile: ./client-0/Dockerfile
     environment:
       PAIRING_NAME: "pairing-1"
     # stdin_open: true

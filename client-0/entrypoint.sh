@@ -27,5 +27,5 @@ sleep 5
 
 # Conduct an HTTP 1.1 request using Bash printf + s_client
 
-printf 'GET / HTTP/1.1\r\nHost: server\r\nConnection: close\r\n\r\n' | openssl s_client -connect server:443 -tls1_3 -servername server -quiet | tee /opt/reports/$PAIRING_NAME/client.log
+printf 'GET / HTTP/1.1\r\nHost: server\r\nConnection: close\r\n\r\n' | openssl s_client -connect server:443 -tls1_3 -servername server -quiet -verify_return_error 2>&1 | tee /opt/reports/$PAIRING_NAME/client.log
 

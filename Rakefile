@@ -82,7 +82,7 @@ task :prep_reports do
   )
 end
 
-task :p1 => [:clean, :prep_reports] do 
+task :all => [:clean, :prep_reports] do 
   servers = image_dirs.select {|e| e =~ /server/ }.sort
   clients = image_dirs.select {|e| e =~ /client/ }.sort
   pairings = []
@@ -112,27 +112,29 @@ task :p1 => [:clean, :prep_reports] do
   pairings.each do |e|
     sh "podman compose -f #{e.path} down "
   end
+end
 
-  # sh "podman compose -f pairing-1.yaml up --build"
+task :p1 => [:clean, :prep_reports] do 
+  sh "podman compose -f pairing-1.yaml up --build"
   # sh "podman compose -f pairing-s1c1.yaml up --build"
   # sh "podman compose -f pairing-s1c2.yaml up 2>&1 | tee reports/test.log"
   # sh "podman compose -f pairing-s1c2.yaml up"
 end
 
-task :s1_build do 
-  sh "podman build ./server-1 -t #{$server1}"
-end
+# task :s1_build do 
+#   sh "podman build ./server-1 -t #{$server1}"
+# end
 
-task :s1_try => [:s1_build] do 
-  sh "podman run -p 6443:443 -it #{$server1}"
-end
+# task :s1_try => [:s1_build] do 
+#   sh "podman run -p 6443:443 -it #{$server1}"
+# end
 
-task :c1_build do 
-  sh "podman build ./client-1 -t #{$client1}"
-end
+# task :c1_build do 
+#   sh "podman build ./client-1 -t #{$client1}"
+# end
 
-task :c1_try => [:c1_build] do 
-  sh "podman run -it #{$client1} bash"
-end
+# task :c1_try => [:c1_build] do 
+#   sh "podman run -it #{$client1} bash"
+# end
 
 
