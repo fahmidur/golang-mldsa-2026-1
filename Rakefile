@@ -112,6 +112,24 @@ task :all => [:clean, :prep_reports] do
   pairings.each do |e|
     sh "podman compose -f #{e.path} down "
   end
+
+end
+
+task :summarize do 
+  f = File.open("reports/index.html", "w") do |f|
+    Dir.open("reports").each do |n|
+      next if ['.', '..'].member?(n)
+      dpath = File.join("reports", n)
+      next unless File.directory?(dpath)
+      puts "---"
+      puts dpath
+      client_info = IO.read(File.join(dpath, "client_info.txt")).strip.gsub("\n", " | ")
+      server_info = IO.read(File.join(dpath, "server_info.txt")).strip.gsub("\n", " | ")
+      puts "server: #{server_info}"
+      puts "client: #{client_info}"
+      puts
+    end
+  end
 end
 
 task :p1 => [:clean, :prep_reports] do 
