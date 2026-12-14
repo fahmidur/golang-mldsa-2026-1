@@ -6,7 +6,7 @@ The idea here is to recreate the issues highlighted in
 - [Golang Issue 82536](https://github.com/golang/go/issues/82536)
 - [Golang Issue 84037](https://github.com/golang/go/issues/84037)
 
-<img src="./ss/sample-1.png" width="100%">Sample Report Image</img>
+<img src="./ss/sample-1.png" width="100%">Sample Report Screenshot</img>
 
 ## Requirements
 
