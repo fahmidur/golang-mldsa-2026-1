@@ -1,6 +1,7 @@
 # README
 
-The idea here is to recreate the issues highlighted in 
+Test the behavior of different versions of Golang HTTPS clients against various HTTPS servers of varying cryptography stacks,
+in the context of:
 
 - [Golang Issue 81199](https://github.com/golang/go/issues/81199)
 - [Golang Issue 82536](https://github.com/golang/go/issues/82536)
@@ -56,7 +57,7 @@ rake summarize
 
 This will generate a summary table of the results in `reports/index.html`.
 
-The general idea is that we can test as many pairings of HTTPS servers different cryptography stacks as needed,
+The general idea is that we can test as many pairings of HTTPS servers of different cryptography stacks as needed,
 so long as the entrypoint scripts generate the necessary files.
 It should be easy to add images, and re-run the test for a human to glance at the table of results. 
 
