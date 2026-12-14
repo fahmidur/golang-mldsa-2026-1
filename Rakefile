@@ -247,7 +247,7 @@ task :p1 => [:clean, :prep_reports] do
   # sh "podman compose -f pairing-1.yaml up --build"
   # sh "podman compose -f pairing-s1c1.yaml up --build"
   # sh "podman compose -f pairing-s1c2.yaml up 2>&1 | tee reports/test.log"
-  sh "podman compose -f pairing-s1c0.yaml up --build"
+  sh "podman compose -f pairing-s2c1.yaml up --build"
 end
 
 # task :s1_build do 
