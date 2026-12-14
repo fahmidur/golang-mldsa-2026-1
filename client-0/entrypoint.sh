@@ -17,7 +17,7 @@ fi
 mkdir -p /opt/reports/$PAIRING_NAME
 INFO_PATH=/opt/reports/$PAIRING_NAME/client_info.txt
 echo "Writing client info to: $INFO_PATH"
-echo "openssl s_client" > $INFO_PATH
+echo "openssl s_client, no cafile" > $INFO_PATH
 openssl version -a | tee -a $INFO_PATH
 
 # This should be enough time for Server to generate 
