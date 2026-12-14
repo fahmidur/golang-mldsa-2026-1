@@ -12,8 +12,8 @@ fi
 
 mkdir -p /opt/reports/$PAIRING_NAME
 INFO_PATH=/opt/reports/$PAIRING_NAME/client_info.txt
-echo "openssl s_server | " > INFO_PATH
-openssl version | tee -a INFO_PATH
+echo "openssl s_server | " > $INFO_PATH
+openssl version | tee -a $INFO_PATH
 
 cd /opt/shared-1
 

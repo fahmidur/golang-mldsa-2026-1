@@ -33,23 +33,23 @@ task :p1 => [:clean] do
     FileUtils.mkdir_p(path)
     FileUtils.cp_r("./scripts", path)
   end
-  sh "docker compose -f pairing-1.yaml up --build"
+  sh "podman compose -f pairing-1.yaml up --build"
 end
 
 task :s1_build do 
-  sh "docker build ./server-1 -t #{$server1}"
+  sh "podman build ./server-1 -t #{$server1}"
 end
 
 task :s1_try => [:s1_build] do 
-  sh "docker run -p 6443:443 -it #{$server1}"
+  sh "podman run -p 6443:443 -it #{$server1}"
 end
 
 task :c1_build do 
-  sh "docker build ./client-1 -t #{$client1}"
+  sh "podman build ./client-1 -t #{$client1}"
 end
 
 task :c1_try => [:c1_build] do 
-  sh "docker run -it #{$client1} bash"
+  sh "podman run -it #{$client1} bash"
 end
 
 
