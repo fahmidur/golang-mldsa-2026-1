@@ -16,7 +16,7 @@ mkdir -p /opt/reports/$PAIRING_NAME
 INFO_PATH=/opt/reports/$PAIRING_NAME/server_info.txt
 echo "Writing server info to: $INFO_PATH"
 echo "openssl s_server" > $INFO_PATH
-openssl version | tee -a $INFO_PATH
+openssl version -a | tee -a $INFO_PATH
 
 cd /opt/shared-1
 
