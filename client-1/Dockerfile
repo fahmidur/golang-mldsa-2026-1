@@ -8,5 +8,6 @@ RUN apt-get update
 RUN apt-get install openssl
 RUN openssl version
 
-COPY ./tmp/scripts/s_client_webreq.sh /usr/local/bin
+COPY ./tmp/scripts/s_client_http1 /usr/local/bin
+
 

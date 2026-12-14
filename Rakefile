@@ -14,7 +14,7 @@ end
 
 desc "Generate a self signed cert"
 task :gencert do 
-  sh "./scripts/gen-ss-cert.sh"
+  sh "./scripts/gencert1"
 end
 
 task :clean do 
@@ -31,7 +31,7 @@ task :p1 do
     FileUtils.mkdir_p(path)
     FileUtils.cp_r("./scripts", path)
   end
-  # sh "docker compose -f pairing-1.yaml up --build"
+  sh "docker compose -f pairing-1.yaml up --build"
 end
 
 task :s1_build do 
