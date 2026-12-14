@@ -212,6 +212,7 @@ task :summarize do
         <table>
           <thead>
             <th>Server</th>
+            <th>CertAlg</th>
             <th>Client</th>
             <th>Client-Log</th>
             <th>Client-Exit</th>
@@ -231,6 +232,7 @@ task :summarize do
 
       f.puts "<tr>"
       f.puts cell_1(server_info)
+      f.puts cell_1(read_file(File.join(dpath, "server_cert_alg.txt")))
       f.puts cell_1(client_info)
       f.puts cell_1(read_file(File.join(dpath, "client.log")))
       f.puts cell_1(client_exit + ": " + (success ? 'SUCCESS' : 'FAILURE'), :eclass => (success ? 'green' : 'red') )
