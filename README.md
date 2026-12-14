@@ -37,6 +37,12 @@ The files are:
 - server_info.txt -- Information about the server
 ```
 
+Extra files specific to OpenSSL s_server
+```
+- server_keys.log
+- server_msg.log
+```
+
 These collectively define the pairing report. 
 
 ```
