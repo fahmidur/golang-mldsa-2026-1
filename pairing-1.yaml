@@ -1,9 +1,16 @@
 services:
   server:
     build: ./server-1
+    volumes:
+      - shared-1:/opt/shared-1
     ports:
       - 6443:443
   client:
     build: ./client-1
     command: tail -f /dev/null
-
+    stdin_open: true
+    tty: true
+    volumes:
+      - shared-1:/opt/shared-1
+volumes:
+  shared-1:
