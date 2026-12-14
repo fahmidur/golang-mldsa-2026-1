@@ -1,8 +1,7 @@
 *.pem
 certificate/
 report/
+reports/
 tmp/
 parent/
 ignore/
-
-
