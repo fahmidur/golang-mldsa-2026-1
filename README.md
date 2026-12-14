@@ -17,7 +17,7 @@ in the context of:
 ## Usage 
 
 ```
-rake all
+$ rake all
 ```
 
 This will create a set of `pairings-x.yaml` files, each of which are docker/podman compose files,
@@ -51,8 +51,10 @@ Extra files specific to OpenSSL s_server
 
 These collectively define the pairing report. 
 
+Run: 
+
 ```
-rake summarize
+$ rake summarize
 ```
 
 This will generate a summary table of the results in `reports/index.html`.
