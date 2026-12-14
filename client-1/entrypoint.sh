@@ -1,0 +1,28 @@
+#!/bin/bash 
+
+echo "+--------------------------------"
+echo "| Entrypoint | client-1 "
+echo "+--------------------------------"
+
+# tail -f /dev/null
+
+echo "PAIRING_NAME=$PAIRING_NAME"
+if [ -z "$PAIRING_NAME" ]; then 
+  echo "ERROR: expecting arg1 for PAIRING_NAME=$PAIRING_NAME"
+  exit 1
+fi
+
+mkdir -p /opt/reports/$PAIRING_NAME
+INFO_PATH=/opt/reports/$PAIRING_NAME/client_info.txt
+echo "openssl s_client | " > INFO_PATH
+openssl version | tee -a INFO_PATH
+
+# This should be enough time for Server to generate 
+# the cert and for the server to boot.
+# Alternatively, we can poll for server:443 to be open
+sleep 5
+
+# Conduct an HTTP 1.1 request using Bash printf + s_client
+s_client_http1 | tee /opt/reports/$PAIRING_NAME/client.log 
+
+

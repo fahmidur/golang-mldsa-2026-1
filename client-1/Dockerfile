@@ -10,4 +10,7 @@ RUN openssl version
 
 COPY ./tmp/scripts/s_client_http1 /usr/local/bin
 
+WORKDIR /opt/client
+COPY ./entrypoint.sh .
+ENTRYPOINT ./entrypoint.sh
 

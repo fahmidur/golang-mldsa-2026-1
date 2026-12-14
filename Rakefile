@@ -20,12 +20,14 @@ end
 task :clean do 
   sh "rm -rf certificate"
   sh "rm -f *.pem"
+  sh "rm -rf reports/*"
   image_tmp_dirs.each do |path|
     sh "rm -rf #{path}/*"
   end
 end
 
-task :p1 do 
+task :p1 => [:clean] do 
+  sh "mkdir -p reports"
   # Copy all scripts into ./tmp for each image dir
   image_tmp_dirs.each do |path|
     FileUtils.mkdir_p(path)
