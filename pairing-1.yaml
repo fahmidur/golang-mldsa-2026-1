@@ -16,8 +16,8 @@ services:
       dockerfile: ./client-1/Dockerfile
     environment:
       PAIRING_NAME: "pairing-1"
-    stdin_open: true
-    tty: true
+    # stdin_open: true
+    # tty: true
     volumes:
       - shared-1:/opt/shared-1
       - ./reports:/opt/reports

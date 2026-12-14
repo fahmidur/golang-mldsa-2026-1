@@ -4,7 +4,9 @@ echo "+--------------------------------"
 echo "| Entrypoint | client-1 "
 echo "+--------------------------------"
 
+# Toggle for testing
 # tail -f /dev/null
+# exit 0
 
 echo "PAIRING_NAME=$PAIRING_NAME"
 if [ -z "$PAIRING_NAME" ]; then 

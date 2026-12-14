@@ -35,12 +35,12 @@ func newCustomTLSClient(certPath string) (*http.Client, error) {
 }
 
 func main() {
-	client, err := newCustomTLSClient("./server")
+	client, err := newCustomTLSClient("/opt/shared-1/cert.pem")
 	if err != nil {
 		panic(err)
 	}
 
-	resp, err := client.Get("https://localhost:8443")
+	resp, err := client.Get("https://server:443")
 	if err != nil {
 		panic(err)
 	}
