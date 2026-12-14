@@ -185,8 +185,8 @@ task :summarize do
           </thead>
           <tbody>
     EOF
-    Dir.open("reports").each do |n|
-      next if ['.', '..'].member?(n)
+    report_dirs = Dir.open("reports").to_a.reject {|e| ['.', '..'].member?(e) }.sort
+    report_dirs.each do |n|
       dpath = File.join("reports", n)
       next unless File.directory?(dpath)
       # puts "---"
