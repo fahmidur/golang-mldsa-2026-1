@@ -21,8 +21,10 @@ openssl version -a | tee -a $INFO_PATH
 cd /opt/shared-1
 
 # Generate a self-signed cert. The client will wait for cert.pem
+my_cert_alg="ML-DSA-65"
+echo $my_cert_alg > /opt/reports/$PAIRING_NAME/server_cert_alg.txt
 openssl req -x509 \
-  -newkey ML-DSA-65 \
+  -newkey $my_cert_alg \
   -keyout key.pem \
   -out cert.pem \
   -days 365 \
