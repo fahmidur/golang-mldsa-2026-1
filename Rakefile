@@ -4,6 +4,22 @@ $image_base = "gmldsa"
 $server1 = "#{$image_base}-s1:1"
 $client1 = "#{$image_base}-c1:1"
 
+def which(prog)
+  out = `which #{prog}`.strip
+  if $?.exitstatus != 0
+    return nil
+  end
+  return out
+end
+
+def system_open(path)
+  if which("open")
+    system("open #{path}")
+  elsif which("xdg-open")
+    system("xdg-open #{path}")
+  end
+end
+
 def g_pairing_name(server, client)
   server.gsub('server-', 's') + client.gsub('client-', 'c')
 end
@@ -141,7 +157,8 @@ def cell_1(content)
 end
 
 task :summarize do 
-  f = File.open("reports/index.html", "w") do |f|
+  report_index = "reports/index.html"
+  f = File.open(report_index, "w") do |f|
     f.puts <<~EOF
     <html>
       <head>
@@ -165,6 +182,10 @@ task :summarize do
             vertical-align: top;
             border: 1px solid #555;
           }
+          th {
+            background-color: #555;
+            color: orange;
+          }
           .cell {
             overflow: scroll;
             padding: 0.2em;
@@ -181,7 +202,7 @@ task :summarize do
           <thead>
             <th>Server</th>
             <th>Client</th>
-            <th>ClientLog</th>
+            <th>Client-Log</th>
           </thead>
           <tbody>
     EOF
@@ -206,13 +227,14 @@ task :summarize do
     </html>
     EOF
   end
+  system_open(report_index)
 end
 
 task :p1 => [:clean, :prep_reports] do 
-  sh "podman compose -f pairing-1.yaml up --build"
+  # sh "podman compose -f pairing-1.yaml up --build"
   # sh "podman compose -f pairing-s1c1.yaml up --build"
   # sh "podman compose -f pairing-s1c2.yaml up 2>&1 | tee reports/test.log"
-  # sh "podman compose -f pairing-s1c2.yaml up"
+  sh "podman compose -f pairing-s1c0.yaml up --build"
 end
 
 # task :s1_build do 

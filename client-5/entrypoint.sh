@@ -19,4 +19,6 @@ gotip version | tee -a $INFO_PATH
 sleep 5
 
 GODEBUG=tlssigalgscert=1 gotip run /opt/client/gohttp1.go 2>&1 | tee /opt/reports/$PAIRING_NAME/client.log
+mystatus=${PIPESTATUS[0]}
+echo $mystatus > /opt/reports/$PAIRING_NAME/client_exit.log
 
