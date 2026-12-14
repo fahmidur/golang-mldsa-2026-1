@@ -13,7 +13,7 @@ fi
 mkdir -p /opt/reports/$PAIRING_NAME
 INFO_PATH=/opt/reports/$PAIRING_NAME/client_info.txt
 echo "Writing client info to: $INFO_PATH"
-echo "gohttp1" > $INFO_PATH
+echo "gohttp1 | gotip" > $INFO_PATH
 gotip version | tee -a $INFO_PATH
 
 sleep 5
