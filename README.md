@@ -45,6 +45,10 @@ rake summarize
 
 This will generate a summary table of the results in `reports/index.html`.
 
+The general idea is that we can test as many pairings of HTTPS servers different cryptography stacks as needed,
+so long as the entrypoint scripts generate the necessary files.
+It should be easy to add images, and re-run the test for a human to glance at the table of results. 
+
 ## SCRAP 
 
 Design notes.

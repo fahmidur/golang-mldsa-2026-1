@@ -69,11 +69,12 @@ def image_tmp_dirs
   image_dirs.map {|e| File.join(e, "tmp") }
 end
 
-desc "Generate a self signed cert"
-task :gencert do 
-  sh "./scripts/gencert1"
-end
+# desc "Generate a self signed cert"
+# task :gencert do 
+#   sh "./scripts/gencert1"
+# end
 
+desc "Clean everything"
 task :clean do 
   sh "podman container prune -f"
   sh "rm -rf certificate"
@@ -98,6 +99,7 @@ task :prep_reports do
   )
 end
 
+desc "Generate all reports"
 task :all => [:clean, :prep_reports] do 
   servers = image_dirs.select {|e| e =~ /server/ }.sort
   clients = image_dirs.select {|e| e =~ /client/ }.sort
@@ -156,6 +158,7 @@ def cell_1(content, eclass: '')
   EOF
 end
 
+desc "Create the summary report"
 task :summarize do 
   report_index = "reports/index.html"
   f = File.open(report_index, "w") do |f|
