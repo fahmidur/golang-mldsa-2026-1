@@ -8,13 +8,14 @@ echo "+--------------------------------"
 
 echo "PAIRING_NAME=$PAIRING_NAME"
 if [ -z "$PAIRING_NAME" ]; then 
-  echo "ERROR: expecting arg1 for PAIRING_NAME=$PAIRING_NAME"
+  echo "ERROR: missing PAIRING_NAME=$PAIRING_NAME"
   exit 1
 fi
 
 mkdir -p /opt/reports/$PAIRING_NAME
 INFO_PATH=/opt/reports/$PAIRING_NAME/client_info.txt
-echo "openssl s_client | " > $INFO_PATH
+echo "Writing client info to: $INFO_PATH"
+echo "openssl s_client" > $INFO_PATH
 openssl version | tee -a $INFO_PATH
 
 # This should be enough time for Server to generate 

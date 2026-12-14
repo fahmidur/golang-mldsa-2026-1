@@ -18,9 +18,11 @@ task :gencert do
 end
 
 task :clean do 
+  sh "podman container prune -f"
   sh "rm -rf certificate"
   sh "rm -f *.pem"
-  sh "rm -rf reports/*"
+  sh "rm -rf reports"
+  sh "rm -rf report"
   image_tmp_dirs.each do |path|
     sh "rm -rf #{path}/*"
   end
@@ -28,6 +30,7 @@ end
 
 task :p1 => [:clean] do 
   sh "mkdir -p reports"
+  sh "mkdir -p reports/pairing-1"
   # Copy all scripts into ./tmp for each image dir
   image_tmp_dirs.each do |path|
     FileUtils.mkdir_p(path)

@@ -5,6 +5,7 @@ services:
       PAIRING_NAME: "pairing-1"
     volumes:
       - shared-1:/opt/shared-1
+      - ./reports:/opt/reports
     ports:
       - 6443:443
   client:
