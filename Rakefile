@@ -135,7 +135,7 @@ def read_file(path)
   IO.read(path).strip
 end
 
-def cell_1(content)
+def cell_1(content, eclass: '')
   lines = content.split("\n")
   if lines.size >= 3 
     summary = lines[0..2].join("\n")
@@ -146,7 +146,7 @@ def cell_1(content)
   end
   <<~EOF 
   <td>
-    <details class='cell'>
+    <details class='cell #{eclass}'>
       <summary>
         <pre><code>#{summary}</code></pre>
       </summary>
@@ -187,10 +187,18 @@ task :summarize do
             color: orange;
           }
           .cell {
-            overflow: scroll;
+            overflow: auto;
             padding: 0.2em;
             padding-top: 0em;
             max-height: 10em;
+          }
+          .cell.green {
+            background-color: green;
+            font-weight: bold;
+          }
+          .cell.red {
+            background-color: red;
+            font-weight: bold;
           }
           details > summary {
             list-style: none;
@@ -203,6 +211,7 @@ task :summarize do
             <th>Server</th>
             <th>Client</th>
             <th>Client-Log</th>
+            <th>Client-Exit</th>
           </thead>
           <tbody>
     EOF
@@ -214,10 +223,14 @@ task :summarize do
       # puts dpath
       client_info = read_file(File.join(dpath, "client_info.txt"))
       server_info = read_file(File.join(dpath, "server_info.txt"))
+      client_exit = read_file(File.join(dpath, "client_exit.log"))
+      success = client_exit.to_i == 0
+
       f.puts "<tr>"
       f.puts cell_1(server_info)
       f.puts cell_1(client_info)
       f.puts cell_1(read_file(File.join(dpath, "client.log")))
+      f.puts cell_1(client_exit + ": " + (success ? 'SUCCESS' : 'FAILURE'), :eclass => (success ? 'green' : 'red') )
       f.puts "</tr>"
     end
     f.puts <<~EOF
