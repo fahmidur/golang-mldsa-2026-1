@@ -36,6 +36,8 @@ openssl s_server \
   -cert /opt/shared-1/cert.pem \
   -key /opt/shared-1/key.pem \
   -www \
+  -msgfile /opt/reports/$PAIRING_NAME/server_msg.log \
+  -keylogfile /opt/reports/$PAIRING_NAME/server_keys.log \
   -groups X25519
 
 
