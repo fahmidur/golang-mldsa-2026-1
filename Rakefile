@@ -100,7 +100,17 @@ task :p1 => [:clean, :prep_reports] do
   end
 
   pairings.each do |e|
-    sh "podman compose -f #{e.path} up --build"
+    # FileUtils.mkdir_p("reports/#{e.name}")
+    # sh "podman compose -f #{e.path} up --build 2>&1 | tee reports/#{e.name}/up.log"
+    sh "podman compose -f #{e.path} up --build -d"
+  end
+
+  puts "sleeping..."
+  sleep 10
+  puts "... awake"
+
+  pairings.each do |e|
+    sh "podman compose -f #{e.path} down "
   end
 
   # sh "podman compose -f pairing-1.yaml up --build"
