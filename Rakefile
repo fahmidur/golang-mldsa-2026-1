@@ -4,7 +4,7 @@ $client1 = "#{$image_base}-c1:1"
 
 desc "Generate a self signed cert"
 task :gencert do 
-  sh "./gen-ss-cert.sh"
+  sh "./scripts/gen-ss-cert.sh"
 end
 
 task :clean do 
