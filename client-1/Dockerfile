@@ -8,9 +8,9 @@ RUN apt-get update
 RUN apt-get install openssl
 RUN openssl version
 
-COPY ./tmp/scripts/s_client_http1 /usr/local/bin
+COPY ./scripts/s_client_http1 /usr/local/bin
 
 WORKDIR /opt/client
-COPY ./entrypoint.sh .
+COPY ./client-1/entrypoint.sh .
 ENTRYPOINT ./entrypoint.sh
 

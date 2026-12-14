@@ -9,6 +9,6 @@ RUN apt-get install openssl
 RUN openssl version
 
 WORKDIR /opt/server
-COPY ./entrypoint.sh .
+COPY ./server-1/entrypoint.sh .
 ENTRYPOINT ./entrypoint.sh
 

@@ -1,6 +1,8 @@
 services:
   server:
-    build: ./server-1
+    build: 
+      context: .
+      dockerfile: ./server-1/Dockerfile
     environment:
       PAIRING_NAME: "pairing-1"
     volumes:
@@ -9,7 +11,9 @@ services:
     ports:
       - 6443:443
   client:
-    build: ./client-1
+    build: 
+      context: .
+      dockerfile: ./client-1/Dockerfile
     environment:
       PAIRING_NAME: "pairing-1"
     stdin_open: true

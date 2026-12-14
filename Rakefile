@@ -24,7 +24,7 @@ task :clean do
   sh "rm -rf reports"
   sh "rm -rf report"
   image_tmp_dirs.each do |path|
-    sh "rm -rf #{path}/*"
+    sh "rm -rf #{path}"
   end
 end
 
@@ -42,10 +42,10 @@ end
 
 task :p1 => [:clean, :prep_reports] do 
   # Copy all scripts into ./tmp for each image dir
-  image_tmp_dirs.each do |path|
-    FileUtils.mkdir_p(path)
-    FileUtils.cp_r("./scripts", path)
-  end
+  # image_tmp_dirs.each do |path|
+  #   FileUtils.mkdir_p(path)
+  #   FileUtils.cp_r("./scripts", path)
+  # end
   sh "podman compose -f pairing-1.yaml up --build"
 end
 
