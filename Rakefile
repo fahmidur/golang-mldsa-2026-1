@@ -157,6 +157,9 @@ task :summarize do
             scrollbar-color: #313244 transparent;
             scrollbar-width: thin;
           }
+          table {
+            width: 100%;
+          }
           th, td {
             text-align: left;
             vertical-align: top;
@@ -176,6 +179,9 @@ task :summarize do
       <body>
         <table>
           <thead>
+            <th>Server</th>
+            <th>Client</th>
+            <th>ClientLog</th>
           </thead>
           <tbody>
     EOF
@@ -188,8 +194,9 @@ task :summarize do
       client_info = read_file(File.join(dpath, "client_info.txt"))
       server_info = read_file(File.join(dpath, "server_info.txt"))
       f.puts "<tr>"
-      f.puts cell_1(client_info)
       f.puts cell_1(server_info)
+      f.puts cell_1(client_info)
+      f.puts cell_1(read_file(File.join(dpath, "client.log")))
       f.puts "</tr>"
     end
     f.puts <<~EOF
