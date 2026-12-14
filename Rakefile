@@ -115,20 +115,89 @@ task :all => [:clean, :prep_reports] do
 
 end
 
+def read_file(path)
+  IO.read(path).strip
+end
+
+def cell_1(content)
+  lines = content.split("\n")
+  if lines.size >= 3 
+    summary = lines[0..2].join("\n")
+    details = lines[3..].join("\n")
+  else
+    summary = content 
+    details = ""
+  end
+  <<~EOF 
+  <td>
+    <details class='cell'>
+      <summary>
+        <pre><code>#{summary}</code></pre>
+      </summary>
+      <pre><code>#{details}</code></pre>
+    </details>
+  </td>
+  EOF
+end
+
 task :summarize do 
   f = File.open("reports/index.html", "w") do |f|
+    f.puts <<~EOF
+    <html>
+      <head>
+        <style>
+          body {
+            font-family: monospace !important;
+            font-size: 1rem;
+            margin-top: 0px;
+            background-color: #222;
+            color: #fff;
+          }
+          * {
+            scrollbar-color: #313244 transparent;
+            scrollbar-width: thin;
+          }
+          th, td {
+            text-align: left;
+            vertical-align: top;
+            border: 1px solid #555;
+          }
+          .cell {
+            overflow: scroll;
+            padding: 0.2em;
+            padding-top: 0em;
+            max-height: 10em;
+          }
+          details > summary {
+            list-style: none;
+          }
+        </style>
+      </head>
+      <body>
+        <table>
+          <thead>
+          </thead>
+          <tbody>
+    EOF
     Dir.open("reports").each do |n|
       next if ['.', '..'].member?(n)
       dpath = File.join("reports", n)
       next unless File.directory?(dpath)
-      puts "---"
-      puts dpath
-      client_info = IO.read(File.join(dpath, "client_info.txt")).strip.gsub("\n", " | ")
-      server_info = IO.read(File.join(dpath, "server_info.txt")).strip.gsub("\n", " | ")
-      puts "server: #{server_info}"
-      puts "client: #{client_info}"
-      puts
+      # puts "---"
+      # puts dpath
+      client_info = read_file(File.join(dpath, "client_info.txt"))
+      server_info = read_file(File.join(dpath, "server_info.txt"))
+      f.puts "<tr>"
+      f.puts cell_1(client_info)
+      f.puts cell_1(server_info)
+      f.puts "</tr>"
     end
+    f.puts <<~EOF
+          </tbody>
+        </table>
+      </body>
+    </html>
+    EOF
   end
 end
 
