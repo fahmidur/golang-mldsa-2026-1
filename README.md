@@ -39,8 +39,8 @@ The files are:
 
 Extra files specific to OpenSSL s_server
 ```
-- server_keys.log
-- server_msg.log
+- server_keys.log -- OpenSSL s_server -keylogfile
+- server_msg.log  -- OpenSSL s_server -trace -msgfile
 ```
 
 These collectively define the pairing report. 
