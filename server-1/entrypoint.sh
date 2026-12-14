@@ -27,7 +27,8 @@ openssl req -x509 \
   -out cert.pem \
   -days 365 \
   -nodes \
-  -subj "/CN=server" 
+  -subj "/CN=server" \
+  -addext "subjectAltName=DNS:server,DNS:localhost,IP:127.0.0.1"
 
 cd /opt/server
 
