@@ -10,9 +10,8 @@ The idea here is to recreate the issues highlighted in
 
 ## Requirements
 
-- Podman 
-- Docker-Compose
-- Rake (Host)
+- Podman + Docker-Compose
+- Rake
 
 ## Usage 
 
