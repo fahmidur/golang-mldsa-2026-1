@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "+--------------------------------"
-echo "| Entrypoint | client-1 "
+echo "| Entrypoint | client-2 "
 echo "+--------------------------------"
 
 echo "PAIRING_NAME=$PAIRING_NAME"
@@ -18,5 +18,5 @@ go version | tee -a $INFO_PATH
 
 sleep 5
 
-go run /opt/client/gohttp1.go | tee /opt/reports/$PAIRING_NAME/client.log
+go run /opt/client/gohttp1.go 2>&1 | tee /opt/reports/$PAIRING_NAME/client.log
 
