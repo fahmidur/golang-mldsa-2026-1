@@ -255,6 +255,10 @@ task :p1 => [:clean, :prep_reports] do
   sh "podman compose -f pairing-s2c1.yaml up --build"
 end
 
+task :default do 
+  system("rake -T")
+end
+
 # task :s1_build do 
 #   sh "podman build ./server-1 -t #{$server1}"
 # end
