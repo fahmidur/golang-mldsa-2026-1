@@ -20,6 +20,11 @@ def system_open(path)
   end
 end
 
+def env_truthy?(name)
+  x = ENV[name].to_s.strip.downcase
+  return ['1', 'true', 't'].member?(x)
+end
+
 def g_pairing_name(server, client)
   server.gsub('server-', 's') + client.gsub('client-', 'c')
 end
@@ -168,7 +173,7 @@ def cell_1(content, eclass: '')
     details = ""
   end
   <<~EOF 
-  <td>
+  <td class='#{eclass}'>
     <details class='cell #{eclass}'>
       <summary>
         <pre><code>#{summary}</code></pre>
@@ -193,6 +198,8 @@ task :summarize do
             margin-top: 0px;
             background-color: #222;
             color: #fff;
+            margin: 0px;
+            padding: 0px;
           }
           * {
             scrollbar-color: #313244 transparent;
@@ -200,6 +207,9 @@ task :summarize do
           }
           table {
             width: 100%;
+          }
+          tbody tr:hover {
+            background-color: #000;
           }
           th, td {
             text-align: left;
@@ -212,15 +222,16 @@ task :summarize do
           }
           .cell {
             overflow: auto;
-            padding: 0.2em;
-            padding-top: 0em;
-            max-height: 10em;
+            padding-left: 0.2em;
+            padding-right: 0.2em;
+            height: 8em;
+            max-width: 45em;
           }
-          .cell.green {
+          .green {
             background-color: green;
             font-weight: bold;
           }
-          .cell.red {
+          .red {
             background-color: red;
             font-weight: bold;
           }
@@ -266,7 +277,9 @@ task :summarize do
     </html>
     EOF
   end
-  system_open(report_index)
+  unless env_truthy?('NONINTERACTIVE')
+    system_open(report_index)
+  end
 end
 
 task :p1 => [:clean, :prep_reports] do 
