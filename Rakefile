@@ -84,6 +84,7 @@ task :clean do
   sh "rm -rf reports"
   sh "rm -rf report"
   sh "rm -rf pairings"
+  sh "rm -f pairing-s*.yaml"
   image_tmp_dirs.each do |path|
     sh "rm -rf #{path}"
   end
