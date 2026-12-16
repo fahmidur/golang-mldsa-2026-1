@@ -121,24 +121,37 @@ task :all => [:clean, :prep_reports] do
     end
   end
 
+  puts "Starting compose projects ..."
+  # threads_up = []
   pairings.each do |e|
-    # FileUtils.mkdir_p("reports/#{e.name}")
+    FileUtils.mkdir_p("reports/#{e.name}")
     # sh "podman compose -f #{e.path} up --build 2>&1 | tee reports/#{e.name}/up.log"
-    sh "podman compose -f #{e.path} -p #{e.project_name} up --build -d"
+    sh("podman compose -f #{e.path} -p #{e.project_name} up --build -d")
+    # threads_up << Thread.new do 
+    #   system("podman compose -f #{e.path} -p #{e.project_name} up --build -d")
+    # end
   end
+  # threads_up.each(&:join)
+  puts "Starting compose projects ...DONE"
 
   puts "sleeping..."
-  sleep 10
+  sleep 30
   puts "... awake"
 
-  threads = []
+  puts "Shutting down all compose projects ..."
+  threads_down = []
   pairings.each do |e|
-    threads << Thread.new do 
+    threads_down << Thread.new do 
       system("podman compose -f #{e.path} -p #{e.project_name} down")
     end
   end
-  threads.join(&:join)
+  threads_down.each(&:join)
+  puts "Shutting down all compose projects ...DONE"
 
+end
+
+desc "Generate reports and summary"
+task :doitall => [:all, :summarize] do 
 end
 
 def read_file(path)
