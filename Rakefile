@@ -199,20 +199,21 @@ def cell_1(content, eclass: '', limit: 2)
   return out
 end
 
-def parse_sig_algs(log)
+def parse_ch_sig_algs(log)
   lines = log.split("\n")
   in_section = false
   xindent = nil
   algs = []
   lines.each do |line|
-    if line =~ /extension_type=signature_algorithms/
+    if line =~ /^\s*extension_type=signature_algorithms\(/
       in_section = true
       next
     end
     if in_section
       xindent = line[/^\s+/] unless xindent
       indent = line[/^\s+/]
-      if indent.size != xindent.size 
+      if indent.size != xindent.size || line =~ /^\s*extension_type=/
+        in_section = false
         break
       end
       algs << line.strip
@@ -349,11 +350,11 @@ task :summarize do
       success = client_exit.to_i == 0
 
       server_log = ''
-      sig_algs = ''
+      ch_sig_algs = ''
       server_msg_path = File.join(dpath, "server_msg.log")
       if File.exist?(server_msg_path)
         server_log = read_file(server_msg_path)
-        sig_algs = parse_sig_algs(server_log)
+        ch_sig_algs = parse_ch_sig_algs(server_log)
       end
 
       f.puts "<tr>"
@@ -364,7 +365,7 @@ task :summarize do
       f.puts cell_1(client_exit + ": " + (success ? 'SUCCESS' : 'FAILURE'), :eclass => (success ? 'green' : 'red') )
       # { optional {
       f.puts cell_1(server_log)
-      f.puts cell_1(sig_algs)
+      f.puts cell_1(ch_sig_algs)
       # } optional }
       f.puts "</tr>"
     end
