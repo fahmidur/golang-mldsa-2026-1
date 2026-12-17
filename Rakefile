@@ -1,10 +1,12 @@
 require 'ostruct'
 require 'securerandom'
 require 'cgi'
+require './SigParser.rb'
 
 $image_base = "gmldsa"
 $server1 = "#{$image_base}-s1:1"
 $client1 = "#{$image_base}-c1:1"
+$sigparser = nil
 
 def which(prog)
   out = `which #{prog}`.strip
@@ -231,6 +233,7 @@ def parse_ch_sig_algs_cert(log)
   exp_size = 0
   lines.each do |line|
     if line =~ /^\s*extension_type=signature_algorithms_cert\(\d+\), length=(\d+)/
+      orig_lines << line.strip
       exp_size = $1.to_i
       in_section = true
       next
@@ -255,12 +258,32 @@ def parse_ch_sig_algs_cert(log)
   if fbytes.size == 0 
     return ""
   end
+  codes = []
+  info_lines = []
+  unless $sigparser
+    $sigparser = SigParser.new
+  end
+  fbytes[2..].each_slice(2).each do |tuple|
+    next unless tuple.size == 2
+    code = (tuple[0] << 8) | tuple[1]
+    # p code
+    codes << code
+    info = $sigparser[code]
+    if info 
+      info_lines << "#{info.description} (#{info.svalue})"
+    end
+  end
   return <<~EOF
+  #{info_lines.join("\n")}
+  ---
+  codes: #{codes}
   exp_size: #{exp_size}
   bytes: (#{fbytes.size})#{fbytes}
   ---
   Original Lines:
+  ```
   #{orig_lines.join("\n")}
+  ```
   EOF
 end
 
