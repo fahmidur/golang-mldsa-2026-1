@@ -1,4 +1,6 @@
 require 'ostruct'
+require 'securerandom'
+require 'cgi'
 
 $image_base = "gmldsa"
 $server1 = "#{$image_base}-s1:1"
@@ -163,25 +165,38 @@ def read_file(path)
   IO.read(path).strip
 end
 
-def cell_1(content, eclass: '')
+def modal(content, id)
+  <<~EOF
+    <div class='modal' id='#{id}' hidden>
+      <div class='modal-head'><button class='modal-close' data-id='#{id}'>Close</button></div>
+      <div class='modal-body'>
+        <pre><code>#{content}</code></pre>
+      </div>
+    </div>
+  EOF
+end
+
+def cell_1(content, eclass: '', limit: 2)
+  content = CGI.escapeHTML(content)
   lines = content.split("\n")
-  if lines.size >= 3 
-    summary = lines[0..2].join("\n")
-    details = lines[3..].join("\n")
-  else
-    summary = content 
-    details = ""
-  end
-  <<~EOF 
+  summary = lines[0..limit].join("\n")
+  out = <<~EOF 
   <td class='#{eclass}'>
-    <details class='cell #{eclass}'>
-      <summary>
-        <pre><code>#{summary}</code></pre>
-      </summary>
-      <pre><code>#{details}</code></pre>
+    <div class='cell #{eclass}'>
+      <pre><code>#{summary}</code></pre>
+  EOF
+  if lines.size > limit
+    id = "m-#{SecureRandom.hex}"
+    out += <<~EOF
+      <button class='more-btn' data-id='#{id}'>-- More --</button>
+      #{modal(lines.join("\n"), id)}
+    EOF
+  end
+  out += <<~EOF
     </details>
   </td>
   EOF
+  return out
 end
 
 desc "Create the summary report"
@@ -201,6 +216,20 @@ task :summarize do
             margin: 0px;
             padding: 0px;
           }
+          pre {
+            margin: 0px;
+          }
+          button {
+            font-family: monospace !important;
+            cursor: pointer;
+            border: 1px solid #555;
+            color: #555;
+            background: transparent;
+          }
+          button:hover {
+            border: 1px solid orange;
+            color: orange;
+          }
           * {
             scrollbar-color: #313244 transparent;
             scrollbar-width: thin;
@@ -219,6 +248,25 @@ task :summarize do
           th {
             background-color: #555;
             color: orange;
+          }
+          .modal {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            width: calc(100% - 30px);
+            height: calc(100% - 30px);
+            border: 1px solid orange;
+            background-color: #000;
+            overflow: auto;
+            border-radius: 0.5em;
+          }
+          .modal-head {
+            border-bottom: 1px solid #555;
+            padding: 0.2em;
+            text-align: right;
+          }
+          .modal-body {
+            padding: 0.2em;
           }
           .cell {
             overflow: auto;
@@ -273,6 +321,27 @@ task :summarize do
     f.puts <<~EOF
           </tbody>
         </table>
+        <script>
+          document.querySelectorAll('.more-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              let id = this.dataset.id;
+              console.log('click. id=', id);
+              let modal = document.querySelector('#'+id);
+              if(modal) {
+                modal.hidden = false;
+              }
+            });
+          });
+          document.querySelectorAll('.modal-close').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              let id = this.dataset.id;
+              let modal = document.querySelector('#'+id);
+              if(modal) {
+                modal.hidden = true;
+              }
+            });
+          });
+        </script>
       </body>
     </html>
     EOF
