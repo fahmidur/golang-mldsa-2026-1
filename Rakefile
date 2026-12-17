@@ -1,10 +1,12 @@
 require 'ostruct'
 require 'securerandom'
 require 'cgi'
+require './SigParser.rb'
 
 $image_base = "gmldsa"
 $server1 = "#{$image_base}-s1:1"
 $client1 = "#{$image_base}-c1:1"
+$sigparser = nil
 
 def which(prog)
   out = `which #{prog}`.strip
@@ -199,6 +201,92 @@ def cell_1(content, eclass: '', limit: 2)
   return out
 end
 
+def parse_ch_sig_algs(log)
+  lines = log.split("\n")
+  in_section = false
+  xindent = nil
+  algs = []
+  lines.each do |line|
+    if line =~ /^\s*extension_type=signature_algorithms\(/
+      in_section = true
+      next
+    end
+    if in_section
+      xindent = line[/^\s+/] unless xindent
+      indent = line[/^\s+/]
+      if indent.size != xindent.size || line =~ /^\s*extension_type=/
+        in_section = false
+        break
+      end
+      algs << line.strip
+    end
+  end
+  return algs.join("\n")
+end
+
+def parse_ch_sig_algs_cert(log)
+  lines = log.split("\n")
+  in_section = false
+  xindent = nil
+  orig_lines = []
+  fbytes = []
+  exp_size = 0
+  lines.each do |line|
+    if line =~ /^\s*extension_type=signature_algorithms_cert\(\d+\), length=(\d+)/
+      orig_lines << line.strip
+      exp_size = $1.to_i
+      in_section = true
+      next
+    end
+    if in_section
+      xindent = line[/^\s+/] unless xindent
+      indent = line[/^\s+/]
+      if indent.size != xindent.size || line =~ /^\s*extension_type=/
+        in_section = false
+        break
+      end
+      line.strip!
+      orig_lines << line.clone
+      line.gsub!(/^[0-9a-f]{4} - /i, '')
+      line.gsub!('-', ' ')
+      line.gsub!(/[^\d ]/, '')
+      line.strip!
+      bytes = line.split(' ').map{|e| e.to_i(16) }
+      fbytes += bytes
+    end
+  end
+  if fbytes.size == 0 
+    return ""
+  end
+  codes = []
+  info_lines = []
+  unless $sigparser
+    $sigparser = SigParser.new
+  end
+  fbytes[2..].each_slice(2).each do |tuple|
+    next unless tuple.size == 2
+    code = (tuple[0] << 8) | tuple[1]
+    # p code
+    codes << code
+    info = $sigparser[code]
+    if info 
+      info_lines << "#{info.description} (#{info.svalue})"
+    end
+  end
+  return <<~EOF
+  #{info_lines.join("\n")}
+  ---
+  codes: #{codes}
+  exp_size: #{exp_size}
+  bytes: (#{fbytes.size})#{fbytes}
+  ---
+  Original Lines:
+  ```
+  #{orig_lines.join("\n")}
+  ```
+  EOF
+end
+
 desc "Create the summary report"
 task :summarize do 
   report_index = "reports/index.html"
@@ -306,10 +394,13 @@ task :summarize do
         <table>
           <thead>
             <th>Server</th>
-            <th>CertAlg</th>
+            <th>Cert-Alg</th>
             <th>Client</th>
             <th>Client-Log</th>
             <th>Client-Exit</th>
+            <th>Server-Log</th>
+            <th>CH-SigAlgs</th>
+            <th>CH-SigAlgsCert</th>
           </thead>
           <tbody>
     EOF
@@ -324,12 +415,27 @@ task :summarize do
       client_exit = read_file(File.join(dpath, "client_exit.log"))
       success = client_exit.to_i == 0
 
+      server_log = ''
+      ch_sig_algs = ''
+      ch_sig_algs_certs = ''
+      server_msg_path = File.join(dpath, "server_msg.log")
+      if File.exist?(server_msg_path)
+        server_log = read_file(server_msg_path)
+        ch_sig_algs = parse_ch_sig_algs(server_log)
+        ch_sig_algs_certs = parse_ch_sig_algs_cert(server_log)
+      end
+
       f.puts "<tr>"
       f.puts cell_1(server_info)
       f.puts cell_1(read_file(File.join(dpath, "server_cert_alg.txt")))
       f.puts cell_1(client_info)
       f.puts cell_1(read_file(File.join(dpath, "client.log")))
       f.puts cell_1(client_exit + ": " + (success ? 'SUCCESS' : 'FAILURE'), :eclass => (success ? 'green' : 'red') )
+      # { optional {
+      f.puts cell_1(server_log)
+      f.puts cell_1(ch_sig_algs)
+      f.puts cell_1(ch_sig_algs_certs)
+      # } optional }
       f.puts "</tr>"
     end
     f.puts <<~EOF
