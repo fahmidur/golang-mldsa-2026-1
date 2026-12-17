@@ -111,8 +111,7 @@ task :prep_reports do
   )
 end
 
-desc "Generate all reports"
-task :all => [:clean, :prep_reports] do 
+def mk_pairings 
   servers = image_dirs.select {|e| e =~ /server/ }.sort
   clients = image_dirs.select {|e| e =~ /client/ }.sort
   pairings = []
@@ -129,6 +128,26 @@ task :all => [:clean, :prep_reports] do
       })
     end
   end
+  return pairings
+end
+
+task :mk_pairings do 
+  mk_pairings()
+end
+
+# desc "Run one pairing"
+task :one => [:prep_reports, :mk_pairings] do 
+  name = ENV['PAIRING']
+  unless name 
+    puts "ERROR: expecting env PAIRING"
+    exit 1
+  end
+  #TODO: finish this
+end
+
+desc "Generate all reports"
+task :all => [:clean, :prep_reports] do 
+  pairings = mk_pairings()
 
   puts "Starting compose projects ..."
   # threads_up = []
@@ -478,10 +497,10 @@ task :summarize do
 end
 
 task :p1 => [:clean, :prep_reports] do 
-  # sh "podman compose -f pairing-1.yaml up --build"
+  sh "podman compose -f pairing-1.yaml up --build"
   # sh "podman compose -f pairing-s1c1.yaml up --build"
   # sh "podman compose -f pairing-s1c2.yaml up 2>&1 | tee reports/test.log"
-  sh "podman compose -f pairing-s2c1.yaml up --build"
+  # sh "podman compose -f pairing-s2c6.yaml up --build"
 end
 
 task :default do 
