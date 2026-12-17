@@ -216,6 +216,9 @@ task :summarize do
             margin: 0px;
             padding: 0px;
           }
+          body.noscroll {
+            overflow: hidden;
+          }
           pre {
             margin: 0px;
           }
@@ -249,13 +252,23 @@ task :summarize do
             background-color: #555;
             color: orange;
           }
+          #grayout {
+            z-index: 5;
+            position: fixed;
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+          }
           .modal {
+            z-index: 100;
             position: fixed;
             top: 10px;
             left: 10px;
             width: calc(100% - 30px);
             height: calc(100% - 30px);
-            border: 1px solid orange;
+            border: 2px solid #555;
             background-color: #000;
             overflow: auto;
             border-radius: 0.5em;
@@ -289,6 +302,7 @@ task :summarize do
         </style>
       </head>
       <body>
+        <div id='grayout' hidden></div>
         <table>
           <thead>
             <th>Server</th>
@@ -322,14 +336,18 @@ task :summarize do
           </tbody>
         </table>
         <script>
+          let grayout = document.querySelector('#grayout');
           document.querySelectorAll('.more-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
               let id = this.dataset.id;
               console.log('click. id=', id);
               let modal = document.querySelector('#'+id);
-              if(modal) {
-                modal.hidden = false;
+              if(!modal) {
+                return;
               }
+              modal.hidden = false;
+              grayout.hidden = false;
+              document.body.classList.add('noscroll');
             });
           });
           document.querySelectorAll('.modal-close').forEach(function(btn) {
@@ -338,6 +356,8 @@ task :summarize do
               let modal = document.querySelector('#'+id);
               if(modal) {
                 modal.hidden = true;
+                grayout.hidden = true;
+              document.body.classList.remove('noscroll');
               }
             });
           });
