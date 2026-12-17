@@ -199,6 +199,28 @@ def cell_1(content, eclass: '', limit: 2)
   return out
 end
 
+def parse_sig_algs(log)
+  lines = log.split("\n")
+  in_section = false
+  xindent = nil
+  algs = []
+  lines.each do |line|
+    if line =~ /extension_type=signature_algorithms/
+      in_section = true
+      next
+    end
+    if in_section
+      xindent = line[/^\s+/] unless xindent
+      indent = line[/^\s+/]
+      if indent.size != xindent.size 
+        break
+      end
+      algs << line.strip
+    end
+  end
+  return algs.join("\n")
+end
+
 desc "Create the summary report"
 task :summarize do 
   report_index = "reports/index.html"
@@ -306,10 +328,12 @@ task :summarize do
         <table>
           <thead>
             <th>Server</th>
-            <th>CertAlg</th>
+            <th>Cert-Alg</th>
             <th>Client</th>
             <th>Client-Log</th>
             <th>Client-Exit</th>
+            <th>Server-Log</th>
+            <th>CH-SigAlgs</th>
           </thead>
           <tbody>
     EOF
@@ -324,12 +348,24 @@ task :summarize do
       client_exit = read_file(File.join(dpath, "client_exit.log"))
       success = client_exit.to_i == 0
 
+      server_log = ''
+      sig_algs = ''
+      server_msg_path = File.join(dpath, "server_msg.log")
+      if File.exist?(server_msg_path)
+        server_log = read_file(server_msg_path)
+        sig_algs = parse_sig_algs(server_log)
+      end
+
       f.puts "<tr>"
       f.puts cell_1(server_info)
       f.puts cell_1(read_file(File.join(dpath, "server_cert_alg.txt")))
       f.puts cell_1(client_info)
       f.puts cell_1(read_file(File.join(dpath, "client.log")))
       f.puts cell_1(client_exit + ": " + (success ? 'SUCCESS' : 'FAILURE'), :eclass => (success ? 'green' : 'red') )
+      # { optional {
+      f.puts cell_1(server_log)
+      f.puts cell_1(sig_algs)
+      # } optional }
       f.puts "</tr>"
     end
     f.puts <<~EOF
