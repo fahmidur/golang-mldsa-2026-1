@@ -222,6 +222,48 @@ def parse_ch_sig_algs(log)
   return algs.join("\n")
 end
 
+def parse_ch_sig_algs_cert(log)
+  lines = log.split("\n")
+  in_section = false
+  xindent = nil
+  orig_lines = []
+  fbytes = []
+  exp_size = 0
+  lines.each do |line|
+    if line =~ /^\s*extension_type=signature_algorithms_cert\(\d+\), length=(\d+)/
+      exp_size = $1.to_i
+      in_section = true
+      next
+    end
+    if in_section
+      xindent = line[/^\s+/] unless xindent
+      indent = line[/^\s+/]
+      if indent.size != xindent.size || line =~ /^\s*extension_type=/
+        in_section = false
+        break
+      end
+      line.strip!
+      orig_lines << line.clone
+      line.gsub!(/^[0-9a-f]{4} - /i, '')
+      line.gsub!('-', ' ')
+      line.gsub!(/[^\d ]/, '')
+      line.strip!
+      bytes = line.split(' ').map{|e| e.to_i(16) }
+      fbytes += bytes
+    end
+  end
+  if fbytes.size == 0 
+    return ""
+  end
+  return <<~EOF
+  exp_size: #{exp_size}
+  bytes: (#{fbytes.size})#{fbytes}
+  ---
+  Original Lines:
+  #{orig_lines.join("\n")}
+  EOF
+end
+
 desc "Create the summary report"
 task :summarize do 
   report_index = "reports/index.html"
@@ -351,10 +393,12 @@ task :summarize do
 
       server_log = ''
       ch_sig_algs = ''
+      ch_sig_algs_certs = ''
       server_msg_path = File.join(dpath, "server_msg.log")
       if File.exist?(server_msg_path)
         server_log = read_file(server_msg_path)
         ch_sig_algs = parse_ch_sig_algs(server_log)
+        ch_sig_algs_certs = parse_ch_sig_algs_cert(server_log)
       end
 
       f.puts "<tr>"
@@ -366,6 +410,7 @@ task :summarize do
       # { optional {
       f.puts cell_1(server_log)
       f.puts cell_1(ch_sig_algs)
+      f.puts cell_1(ch_sig_algs_certs)
       # } optional }
       f.puts "</tr>"
     end
