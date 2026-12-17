@@ -377,6 +377,7 @@ task :summarize do
             <th>Client-Exit</th>
             <th>Server-Log</th>
             <th>CH-SigAlgs</th>
+            <th>CH-SigAlgsCert</th>
           </thead>
           <tbody>
     EOF
