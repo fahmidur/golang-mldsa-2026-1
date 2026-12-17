@@ -503,6 +503,12 @@ task :p1 => [:clean, :prep_reports] do
   # sh "podman compose -f pairing-s2c6.yaml up --build"
 end
 
+# Copy this report to docs for Github Pages
+task :ghp do 
+  sh "mkdir -p docs"
+  sh "cp reports/index.html docs"
+end
+
 task :default do 
   system("rake -T")
 end
